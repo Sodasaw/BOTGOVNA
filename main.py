@@ -37,15 +37,33 @@ def create_order(message):
     bot.send_message(message.chat.id, text="(Это тестовый бот и прихода товара не будет)")
 
 def button_menu():
-    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=False)
     btn1 = types.KeyboardButton("Выбор Приборов")
     btn2 = types.KeyboardButton("Корзина")
     btn3 = types.KeyboardButton("Заказать")
+    btn4 = types.KeyboardButton("Записать меня")
 
-    markup.add(btn1, btn2, btn3)
+    markup.add(btn1, btn2, btn3, btn4)
     return markup
 @bot.message_handler(func=lambda message: True)
 def echo_all(message):
+    if message.text == "Записать меня":
+        with open('data.json', 'r', encoding='utf-8') as file:
+            data = json.load(file)
+        # for client in data["clients"]:
+        #     if client['id'] != str(message.chat.id):
+        if str(message.chat.id) not in data["clients"]:
+            client_id = str(message.chat.id)
+            print(str(message.chat.id))
+            really = True
+            if really == True:
+                new_client = {"id": client_id, "name": "None", "phone": "None", "cart": []}
+                data["clients"].append(new_client)
+                print("я крутой")
+                bot.send_message(message.chat.id, text="Вы записаны")
+
+        with open('data.json', 'w', encoding='utf-8') as file:
+            json.dump(data, file, ensure_ascii=False)
     if message.text == "Выбор Приборов":
         bot.send_message(message.chat.id, "Выбирайте вещи на ваш выбор.", reply_markup=generate_menu_keyboard())
     elif message.text == "Корзина":
@@ -221,5 +239,9 @@ def add_to_cart(client_id, item):
 
     with open("data.json", 'w', encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False)
+
+
+
+
 
 bot.polling()
